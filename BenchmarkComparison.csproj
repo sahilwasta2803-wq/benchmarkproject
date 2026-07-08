@@ -6,11 +6,27 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>BenchmarkComparison</RootNamespace>
     <AssemblyName>BenchmarkComparison</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <PackageId>BenchmarkAgent</PackageId>
+    <PackageVersion>1.0.0</PackageVersion>
+    <Authors>BenchmarkComparison</Authors>
+    <Description>Reusable BenchmarkDotNet agent services and DI extensions for .NET and ASP.NET Core projects.</Description>
+    <PackageTags>benchmark;benchmarkdotnet;performance;aspnetcore</PackageTags>
+    <RepositoryUrl>https://example.com/benchmarkagent</RepositoryUrl>
+    <PackageProjectUrl>https://example.com/benchmarkagent</PackageProjectUrl>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.4.6" />
+    <Compile Remove="BenchmarkComparison.Tests/**/*.cs" />
+    <None Remove="BenchmarkComparison.Tests/**/*.cs" />
+    <EmbeddedResource Remove="BenchmarkComparison.Tests/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="BenchmarkDotNet" Version="0.13.2" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 ---
 name: Analyze Benchmark
-description: Automatically run benchmarks, analyze results, and recommend the fastest implementation
+description: Run benchmarks, analyze results, and recommend the best implementation
 agents:
   - "Benchmark Agent"
 keywords: ["benchmark", "analyze", "results", "recommend", "performance"]
@@ -8,25 +8,22 @@ keywords: ["benchmark", "analyze", "results", "recommend", "performance"]
 
 # /benchmark-analyze
 
-Automatically runs BenchmarkDotNet suite, analyzes results, and recommends the fastest implementations.
+Runs the benchmark suite, analyzes the results, and recommends the best-performing implementation.
 
 ## What It Does
 
 The **[Benchmark Agent](./../agents/benchmark.agent.md)** will:
-1. Execute: `dotnet run --benchmark` (Release mode)
-2. Parse BenchmarkDotNet output and metrics
-3. Compare execution times between implementation pairs
-4. Analyze memory allocation patterns (Gen0, Gen1, Gen2)
-5. Calculate performance ratios and efficiency differences
-6. Identify the fastest implementation in each operation
-7. Provide expert recommendations with data-driven justification
-8. Suggest optimization opportunities
+1. Run the benchmark suite in Release mode
+2. Review BenchmarkDotNet metrics such as mean, stddev, and allocations
+3. Compare implementations and identify the fastest or most efficient option
+4. Highlight memory and allocation tradeoffs
+5. Recommend specific optimization opportunities with evidence
 
 ## Usage
 
-Simply type:
+Type:
 ```
 /benchmark-analyze
 ```
 
-No additional instructions needed. The agent automatically runs benchmarks and generates recommendations.
+The agent will analyze the benchmark output and summarize the findings.

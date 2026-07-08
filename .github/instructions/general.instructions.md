@@ -1,70 +1,47 @@
 ---
 name: General Development Instructions
-description: General guidelines for development in the BenchmarkComparison project
+description: General guidelines for .NET and ASP.NET Core development in this project
 applyTo: "**/*.cs"
 ---
 
-# General Development Instructions for BenchmarkComparison
+# General Development Instructions
 
 ## Project Overview
 
-BenchmarkComparison is an ASP.NET Core Web API project designed to benchmark different implementations of mathematical operations using BenchmarkDotNet.
+This project can be a web API, service layer, or shared library. The benchmark agent should help evaluate and improve performance across the codebase without being tied to a single domain.
 
 ## Code Quality Standards
 
-### Documentation
-- All public methods must include XML documentation comments
-- Use `<summary>`, `<param>`, `<returns>`, and `<exception>` tags
-- Provide clear, concise descriptions of functionality
+- All public methods should include XML documentation where appropriate
+- Use clear naming and keep classes focused on a single responsibility
+- Preserve existing behavior when adding or updating benchmarks
+- Prefer small, isolated changes and avoid modifying business logic for benchmarking purposes
 
-### Naming Conventions
-- Use PascalCase for class and method names
-- Use camelCase for local variables and parameters
-- Use UPPER_SNAKE_CASE for constants
-- Prefix private fields with underscore: `_fieldName`
+## Architecture Awareness
 
-### Error Handling
-- Validate input parameters at method entry
-- Throw `ArgumentException` for invalid inputs with descriptive messages
-- Provide clear exception documentation
+- Support services, repositories, validators, helper classes, extension methods, and other reusable components
+- Use dependency injection and keep the codebase easy to test and extend
+- Respect existing project structure and conventions
 
-### Code Organization
-- Keep classes focused and single-responsibility
-- Maximum 400 lines per class file
-- Group related methods using `#region` and `#endregion`
+## Benchmarking Expectations
 
-## Project Structure
-
-```
-BenchmarkComparison/
-├── Controllers/       # API endpoints
-├── Services/          # Business logic (MathService)
-├── Benchmarks/        # BenchmarkDotNet harness
-├── Program.cs         # Application entry point
-└── .github/           # Copilot customization
-```
+- Generate or update BenchmarkDotNet benchmarks for comparable implementations
+- Use realistic input values and deterministic setup
+- Run benchmarks in Release mode when measuring performance
+- Preserve existing benchmark files unless an update is explicitly requested
 
 ## ASP.NET Core Standards
 
 - Use dependency injection for service registration
-- Configure Swagger/OpenAPI for API documentation
-- Use `[HttpGet]`, `[HttpPost]` attributes for route mapping
-- Return `ActionResult<T>` from controller methods
-- Enable nullable reference types: `<Nullable>enable</Nullable>`
+- Configure middleware and routing in the normal ASP.NET Core style
+- Return clear responses from controllers and services
+- Keep nullable reference types enabled and avoid unsafe null handling
 
-## Common Operations
+## Common Commands
 
-### Running the Application
-```bash
-dotnet run
-```
-
-### Running Benchmarks
-```bash
-dotnet run --benchmark
-```
-
-### Building the Project
 ```bash
 dotnet build
+dotnet test
+dotnet run
+dotnet run --benchmark
 ```

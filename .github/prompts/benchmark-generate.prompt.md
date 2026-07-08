@@ -1,6 +1,6 @@
 ---
 name: Generate Benchmark
-description: Automatically generate BenchmarkDotNet code for MathService implementations
+description: Generate BenchmarkDotNet benchmarks for comparable implementations in the current project
 agents:
   - "Benchmark Agent"
 keywords: ["benchmark", "generate", "benchmarkdotnet", "performance"]
@@ -8,24 +8,23 @@ keywords: ["benchmark", "generate", "benchmarkdotnet", "performance"]
 
 # /benchmark-generate
 
-Automatically generates BenchmarkDotNet benchmark methods for all mathematical operation pairs in MathService.
+Automatically creates or updates BenchmarkDotNet benchmarks for comparable implementations in the project.
 
 ## What It Does
 
 The **[Benchmark Agent](./../agents/benchmark.agent.md)** will:
-1. Read `Services/MathService.cs` to detect all implementations
-2. Identify implementation pairs (V1/V2, Recursive/Iterative, Basic/Optimized, etc.)
-3. Generate benchmark methods for each pair in `Benchmarks/MathBenchmark.cs`
-4. Apply proper BenchmarkDotNet attributes and XML documentation
-5. Select realistic test inputs for each operation
-6. Organize code with `#region` blocks
-7. Preserve existing benchmarks
+1. Discover candidate methods from services, repositories, validators, helpers, or extension classes
+2. Identify comparable implementations or alternative approaches
+3. Create or update benchmark methods in the benchmark suite
+4. Apply BenchmarkDotNet attributes and clear documentation
+5. Use realistic inputs and preserve existing benchmark behavior
+6. Validate that the benchmark code still compiles
 
 ## Usage
 
-Simply type:
+Type:
 ```
 /benchmark-generate
 ```
 
-No additional instructions needed. The agent handles everything automatically.
+The agent will handle the rest automatically.

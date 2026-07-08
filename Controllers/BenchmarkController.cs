@@ -1,167 +1,100 @@
-using Microsoft.AspNetCore.Mvc;
+using BenchmarkComparison.DTOs;
 using BenchmarkComparison.Services;
+using BenchmarkComparison.Validators;
+using Microsoft.AspNetCore.Mvc;
 
 namespace BenchmarkComparison.Controllers
 {
+    /// <summary>
+    /// Exposes generic benchmark framework capabilities through the web API.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    public class BenchmarkController : ControllerBase
+    public sealed class BenchmarkController : ControllerBase
     {
-        private readonly MathService _mathService;
+        private readonly IMethodDiscoveryService _discoveryService;
+        private readonly IBenchmarkGenerationService _generationService;
+        private readonly IBenchmarkExecutionService _executionService;
+        private readonly IBenchmarkResultAnalysisService _analysisService;
+        private readonly IBenchmarkRequestValidator _validator;
 
-        public BenchmarkController(MathService mathService)
+        public BenchmarkController(
+            IMethodDiscoveryService discoveryService,
+            IBenchmarkGenerationService generationService,
+            IBenchmarkExecutionService executionService,
+            IBenchmarkResultAnalysisService analysisService,
+            IBenchmarkRequestValidator validator)
         {
-            _mathService = mathService;
+            _discoveryService = discoveryService;
+            _generationService = generationService;
+            _executionService = executionService;
+            _analysisService = analysisService;
+            _validator = validator;
         }
 
         /// <summary>
-        /// Benchmarks all addition implementations.
+        /// Discovers public instance methods for a target type.
         /// </summary>
-        /// <param name="a">First operand</param>
-        /// <param name="b">Second operand</param>
-        /// <returns>Results from AddV1 and AddV2 implementations</returns>
-        [HttpGet("add")]
-        public ActionResult<BenchmarkResult> BenchmarkAdd(double a, double b)
+        /// <param name="request">The request containing the target type name and optional filters.</param>
+        /// <returns>A list of discovered methods.</returns>
+        [HttpPost("discover")]
+        public ActionResult<BenchmarkDiscoveryResponseDto> Discover([FromBody] BenchmarkRequestDto request)
         {
-            var implementations = new List<Implementation>
+            var validation = _validator.Validate(request);
+            if (!validation.IsValid)
             {
-                new Implementation
-                {
-                    Name = "AddV1",
-                    Result = _mathService.AddV1(a, b).ToString()
-                },
-                new Implementation
-                {
-                    Name = "AddV2",
-                    Result = _mathService.AddV2(a, b).ToString()
-                }
-            };
+                return BadRequest(validation.Errors);
+            }
 
-            return Ok(new BenchmarkResult
-            {
-                Operation = "Addition",
-                Implementations = implementations
-            });
+            var response = _discoveryService.Discover(request.TargetTypeName!, request.AssemblyName, request.MethodName);
+            return Ok(response);
         }
 
         /// <summary>
-        /// Benchmarks all factorial implementations.
+        /// Generates a benchmark plan from a target type.
         /// </summary>
-        /// <param name="n">Non-negative integer</param>
-        /// <returns>Results from FactorialRecursive and FactorialIterative implementations</returns>
-        [HttpGet("factorial")]
-        public ActionResult<BenchmarkResult> BenchmarkFactorial(int n)
+        /// <param name="request">The request with type information and template selection.</param>
+        /// <returns>A generated benchmark plan.</returns>
+        [HttpPost("plan")]
+        public ActionResult<BenchmarkPlanDto> GeneratePlan([FromBody] BenchmarkRequestDto request)
         {
-            var implementations = new List<Implementation>
+            var validation = _validator.Validate(request);
+            if (!validation.IsValid)
             {
-                new Implementation
-                {
-                    Name = "FactorialRecursive",
-                    Result = _mathService.FactorialRecursive(n).ToString()
-                },
-                new Implementation
-                {
-                    Name = "FactorialIterative",
-                    Result = _mathService.FactorialIterative(n).ToString()
-                }
-            };
+                return BadRequest(validation.Errors);
+            }
 
-            return Ok(new BenchmarkResult
-            {
-                Operation = "Factorial",
-                Implementations = implementations
-            });
+            var response = _generationService.GeneratePlan(request.TargetTypeName!, request.MethodName, request.TemplateId ?? "default", request.SelectedMethodNames);
+            return Ok(response);
         }
 
         /// <summary>
-        /// Benchmarks all prime checking implementations.
+        /// Executes a reflected benchmark pass for a target type.
         /// </summary>
-        /// <param name="n">Integer to check</param>
-        /// <returns>Results from IsPrimeBasic and IsPrimeOptimized implementations</returns>
-        [HttpGet("prime")]
-        public ActionResult<BenchmarkResult> BenchmarkPrime(int n)
+        /// <param name="request">The request describing the benchmark execution.</param>
+        /// <returns>A benchmark execution result.</returns>
+        [HttpPost("execute")]
+        public ActionResult<BenchmarkExecutionResultDto> Execute([FromBody] BenchmarkRequestDto request)
         {
-            var implementations = new List<Implementation>
+            var validation = _validator.Validate(request);
+            if (!validation.IsValid)
             {
-                new Implementation
-                {
-                    Name = "IsPrimeBasic",
-                    Result = _mathService.IsPrimeBasic(n).ToString()
-                },
-                new Implementation
-                {
-                    Name = "IsPrimeOptimized",
-                    Result = _mathService.IsPrimeOptimized(n).ToString()
-                }
-            };
+                return BadRequest(validation.Errors);
+            }
 
-            return Ok(new BenchmarkResult
-            {
-                Operation = "Prime Check",
-                Implementations = implementations
-            });
+            var response = _executionService.Execute(request.TargetTypeName!, request.MethodName, request.TemplateId ?? "default", request.SelectedMethodNames);
+            return Ok(response);
         }
 
         /// <summary>
-        /// Benchmarks all power calculation implementations.
+        /// Produces a text summary of benchmark execution results.
         /// </summary>
-        /// <param name="baseValue">Base number</param>
-        /// <param name="exponent">Exponent</param>
-        /// <returns>Results from PowerMath and PowerLoop implementations</returns>
-        [HttpGet("power")]
-        public ActionResult<BenchmarkResult> BenchmarkPower(double baseValue, int exponent)
+        /// <param name="result">The execution result to analyze.</param>
+        /// <returns>A summary string.</returns>
+        [HttpPost("analyze")]
+        public ActionResult<string> Analyze([FromBody] BenchmarkExecutionResultDto result)
         {
-            var implementations = new List<Implementation>
-            {
-                new Implementation
-                {
-                    Name = "PowerMath",
-                    Result = _mathService.PowerMath(baseValue, exponent).ToString()
-                },
-                new Implementation
-                {
-                    Name = "PowerLoop",
-                    Result = _mathService.PowerLoop(baseValue, exponent).ToString()
-                }
-            };
-
-            return Ok(new BenchmarkResult
-            {
-                Operation = "Power Calculation",
-                Implementations = implementations
-            });
+            return Ok(_analysisService.Analyze(result));
         }
-    }
-
-    /// <summary>
-    /// Represents the result of a benchmark operation.
-    /// </summary>
-    public class BenchmarkResult
-    {
-        /// <summary>
-        /// Name of the operation being benchmarked.
-        /// </summary>
-        public string Operation { get; set; } = string.Empty;
-
-        /// <summary>
-        /// List of implementations and their results.
-        /// </summary>
-        public List<Implementation> Implementations { get; set; } = new();
-    }
-
-    /// <summary>
-    /// Represents a single implementation result.
-    /// </summary>
-    public class Implementation
-    {
-        /// <summary>
-        /// Name of the implementation.
-        /// </summary>
-        public string Name { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Result from the implementation.
-        /// </summary>
-        public string Result { get; set; } = string.Empty;
     }
 }
